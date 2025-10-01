@@ -1,0 +1,826 @@
+<!DOCTYPE html>
+<html lang="sq">
+<head>
+  <meta charset="utf-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1" />
+  <title>NeaSleep — Dyshekë premium për gjumë të rehatshëm</title>
+  <meta name="description" content="NeaSleep: dyshekë premium me material Bamboo dhe strukturë ortopedike. OEKO-TEX®, garanci, dorëzim i shpejtë. Fli më rehat, zgjoju i freskët.">
+  <meta property="og:title" content="NeaSleep — Dyshekë premium" />
+  <meta property="og:description" content="Bamboo • Ortopedik • OEKO-TEX® • Garanci" />
+  <meta property="og:image" content="images/Logo.png" />
+  <meta property="og:type" content="website" />
+  <link rel="icon" type="image/png" sizes="32x32" href="images/Logo.png">
+  <link rel="apple-touch-icon" href="images/Logo.png">
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@300;400;500;600&family=Poppins:wght@400;600;700&display=swap" rel="stylesheet">
+
+  <style>
+    :root{
+      --navy:#121633;
+      --graphite:#2A2E3A;
+      --cloud:#F6F8FB;
+      --white:#ffffff;
+      --wa:#25D366; --wa-hover:#1ebe57;
+      --radius:22px;
+      --shadow:0 10px 30px rgba(18,22,51,.12);
+      --gradSoft:linear-gradient(90deg,#f3f4f9,#eef2ff);
+    }
+    *{box-sizing:border-box}
+    html{scroll-behavior:smooth; overscroll-behavior-y:none}
+    html,body{max-width:100%; overflow-x:hidden}
+    body{margin:0;font-family:Inter,system-ui,-apple-system,Segoe UI,Roboto,Helvetica,Arial,sans-serif;color:var(--graphite);background:var(--white)}
+    img{max-width:100%;display:block}
+    a{color:inherit;text-decoration:none}
+
+    /* ===== Canvas background (leaves) ===== */
+    #leafCanvas{position:fixed; inset:0; width:100vw; height:100vh; z-index:0; pointer-events:none}
+    .container{width:min(1200px,92%);margin-inline:auto}
+
+    /* ===== Buttons ===== */
+    .btn{position:relative; overflow:hidden; display:inline-flex; align-items:center; gap:.55rem; font-weight:600; padding:.9rem 1.2rem; border-radius:999px; transition:transform .2s ease, box-shadow .2s ease, border-color .2s ease, background .25s ease; letter-spacing:.2px; user-select:none}
+    .btn-primary{color:var(--navy); background:linear-gradient(180deg,#ffffff,#f7f8fb); border:1.5px solid rgba(18,22,51,.14); box-shadow:0 6px 16px rgba(18,22,51,.08), inset 0 1px 0 rgba(255,255,255,.8)}
+    .btn-primary::before{content:""; position:absolute; inset:-1px; background:radial-gradient(120% 80% at 50% -20%, rgba(0,0,0,.08), rgba(0,0,0,0) 60%), linear-gradient(180deg, rgba(255,255,255,.35), rgba(255,255,255,0) 40%); opacity:.35; pointer-events:none; transition:opacity .25s ease, transform .25s ease}
+    .btn-primary:hover{transform:translateY(-1.5px); box-shadow:0 12px 26px rgba(18,22,51,.14), inset 0 1px 0 rgba(255,255,255,.9); border-color:rgba(18,22,51,.22)}
+    .btn-primary:hover::before{opacity:.5; transform:translateY(1px)}
+    .btn-primary:active{transform:translateY(0); box-shadow:0 6px 16px rgba(18,22,51,.10), inset 0 2px 0 rgba(0,0,0,.03)}
+    .btn-ghost{border:1.5px solid rgba(18,22,51,.14);background:#fff}
+    .btn-whatsapp{background:#fff; color:var(--wa); border:1.5px solid var(--wa); box-shadow:0 8px 18px rgba(37,211,102,.12), inset 0 1px 0 rgba(255,255,255,.9)}
+    .btn-whatsapp:hover{background:linear-gradient(180deg,#ffffff,#fafff5); box-shadow:0 12px 24px rgba(37,211,102,.20), inset 0 1px 0 rgba(255,255,255,1); transform:translateY(-1px)}
+    .btn-whatsapp svg{width:18px;height:18px}
+
+    .chip{display:inline-flex;align-items:center;gap:.5rem;padding:.45rem .75rem;border-radius:999px;background:#eef2f5;color:#334155;font-weight:600;font-size:.86rem}
+
+    /* ===== Header (hide/show on mobile) ===== */
+    .topbar{background:var(--cloud);font-size:.92rem; position:relative; z-index:10}
+    .topbar .wrap{display:flex;justify-content:space-between;align-items:center;padding:.35rem 0}
+    .social a{display:inline-flex;margin-left:.6rem;opacity:.9}
+    .social svg{width:20px;height:20px}
+
+    header{
+      position:sticky; top:0; z-index:50;
+      background:rgba(255,255,255,.82); backdrop-filter:saturate(180%) blur(14px);
+      border-bottom:1px solid rgba(18,22,51,.06);
+      transition:transform .35s ease;
+    }
+    header.hide{ transform:translateY(-120%); }
+
+    .nav{display:flex;align-items:center;justify-content:space-between;padding:.65rem 0}
+    .brand{display:flex;align-items:center;gap:.75rem}
+    .brand img{width:44px;height:auto}
+    .brand .name{font-family:Poppins,Inter,sans-serif;font-weight:700;color:var(--navy);letter-spacing:.3px}
+    .menu{display:flex;align-items:center;gap:1.25rem}
+    .menu a{font-weight:600;color:var(--navy)}
+    .burger{display:none;flex-direction:column;gap:5px;cursor:pointer}
+    .burger span{width:26px;height:2px;background:var(--navy);transition:.3s}
+    @media (max-width:980px){
+      .menu{position:fixed;inset:64px 0 auto 0;background:#fff;border-bottom:1px solid rgba(18,22,51,.08);padding:1rem;display:none;flex-direction:column;align-items:flex-start;gap:1rem;z-index:60}
+      .menu.open{display:flex}
+      .burger{display:flex}
+    }
+
+    /* ===== Hero ===== */
+    .hero{position:relative;min-height:82vh;display:grid;place-items:center;color:var(--navy);z-index:1}
+    .hero video{position:absolute;inset:0;width:100%;height:100%;object-fit:cover;z-index:-2}
+    .overlay{position:absolute;inset:0;background:linear-gradient(180deg,rgba(10,12,24,.45),rgba(10,12,24,.35) 35%,rgba(255,255,255,.0) 65%);z-index:-1}
+    .hero .content{text-align:center;padding:6rem 1rem 3rem}
+    .kicker{display:inline-flex;align-items:center;gap:.5rem;background:rgba(255,255,255,.72);backdrop-filter:blur(4px);padding:.4rem .8rem;border-radius:999px;margin-bottom:1rem;font-weight:700}
+    .hero h1{font-family:Poppins,Inter,sans-serif;font-size:clamp(2rem,5vw,3.4rem);line-height:1.08;margin:.2rem 0 1rem;color:#fff;text-shadow:0 8px 30px rgba(0,0,0,.35)}
+    .hero p{max-width:720px;margin-inline:auto;color:#eef2ff;font-size:clamp(1rem,1.8vw,1.12rem)}
+    .cta{display:flex;justify-content:center;gap:.8rem;margin-top:1.4rem;flex-wrap:wrap}
+
+    /* ===== USPs ===== */
+    .usps{background:var(--cloud);padding:2.2rem 0}
+    .usp-grid{display:grid;grid-template-columns:repeat(4,1fr);gap:1rem}
+    .card-usp{display:flex;gap:.9rem;padding:1rem;border-radius:var(--radius);background:#fff;box-shadow:var(--shadow);align-items:center}
+    .card-usp svg{width:28px;height:28px}
+    @media (max-width:900px){.usp-grid{grid-template-columns:repeat(2,1fr)}}
+    @media (max-width:540px){.usp-grid{grid-template-columns:1fr}}
+
+    /* ===== General sections/cards ===== */
+    section{padding:4.5rem 0}
+    .title{display:flex;justify-content:space-between;align-items:flex-end;gap:1rem;margin-bottom:2rem}
+    .title h2{font-family:Poppins,Inter,sans-serif;color:var(--navy);font-size:clamp(1.6rem,3.2vw,2.2rem);margin:0}
+    .grid{display:grid;grid-template-columns:repeat(3,1fr);gap:1.25rem}
+    @media (max-width:980px){.grid{grid-template-columns:repeat(2,1fr)}}
+    @media (max-width:640px){.grid{grid-template-columns:1fr}}
+
+    .card{background:#fff;border-radius:calc(var(--radius) + 4px);box-shadow:var(--shadow);overflow:hidden;display:flex;flex-direction:column}
+    .card .img{aspect-ratio: 4/3;background:#eee;overflow:hidden}
+    .card .img img{width:100%;height:100%;object-fit:cover;transform:scale(1.02);transition:.5s}
+    .card:hover .img img{transform:scale(1.07)}
+    .card .body{padding:1.1rem}
+    .badge{display:inline-block;background:#edf2f7;color:#1f2937;padding:.35rem .6rem;border-radius:999px;font-weight:700;font-size:.78rem;margin-bottom:.55rem}
+    .card h3{margin:.2rem 0 .5rem;font-family:Poppins,Inter,sans-serif;color:var(--navy)}
+    .meta{display:flex;gap:1rem;flex-wrap:wrap;color:#475569;font-size:.94rem}
+    .card .actions{margin-top:1rem;display:flex;gap:.5rem;flex-wrap:wrap}
+
+    /* ===== Band ===== */
+    .band{background:var(--gradSoft);padding:3.2rem 0}
+    .band .inner{display:grid;grid-template-columns:1.4fr .9fr;gap:2rem;align-items:center}
+    .badges{display:flex;flex-wrap:wrap;gap:.6rem;margin-top:1rem}
+    .badge-lite{border:1px dashed rgba(18,22,51,.25);padding:.5rem .75rem;border-radius:999px;font-weight:600}
+    @media (max-width:900px){.band .inner{grid-template-columns:1fr}}
+
+    /* ===== Slider reviews ===== */
+    .slider{position:relative;overflow:hidden}
+    .slides{display:flex;transition:transform .6s ease}
+    .testimonial{min-width:100%;padding:2rem;background:#fff;border-radius:var(--radius);box-shadow:var(--shadow)}
+    .dots{display:flex;justify-content:center;gap:.5rem;margin-top:1rem}
+    .dot{width:10px;height:10px;border-radius:50%;background:#d1d5db;cursor:pointer}
+    .dot.active{background:#111827}
+
+    /* ===== FAQ ===== */
+    .faq{max-width:900px;margin-inline:auto}
+    details{border:1px solid rgba(18,22,51,.12);border-radius:14px;padding:1rem;background:#fff}
+    details+details{margin-top:.8rem}
+    summary{list-style:none;cursor:pointer;font-weight:700;color:var(--navy)}
+    summary::-webkit-details-marker{display:none}
+
+    /* ===== Kontakt ===== */
+    .contact{display:grid;grid-template-columns:1fr 1fr;gap:1.2rem}
+    @media (max-width:900px){.contact{grid-template-columns:1fr}}
+    .field{display:grid;gap:.4rem}
+    input,textarea{width:100%;padding:.9rem 1rem;border-radius:12px;border:1px solid rgba(18,22,51,.15);outline:none;font:inherit}
+    textarea{min-height:120px;resize:vertical}
+
+    .icons{display:flex;gap:.6rem;align-items:center}
+    .icons .ic{width:42px;height:42px;border-radius:999px; display:inline-flex;align-items:center;justify-content:center; border:1.5px solid rgba(18,22,51,.14); background:#fff; box-shadow:var(--shadow); transition:transform .2s ease, box-shadow .2s ease, border-color .2s ease; color:var(--navy)}
+    .icons .ic:hover{transform:translateY(-1px);box-shadow:0 12px 24px rgba(18,22,51,.18);border-color:rgba(18,22,51,.22)}
+    .icons svg{width:20px;height:20px}
+
+    .success{position:fixed;top:14px;left:50%;transform:translateX(-50%);z-index:70; background:#ecfdf5;color:#065f46;border:1px solid #a7f3d0;border-radius:12px; padding:.75rem 1rem;box-shadow:var(--shadow);display:none}
+    .success.show{display:block}
+
+    /* ===== Footer & WhatsApp ===== */
+    footer{background:#0c0f22;color:#cbd5e1;padding:2.4rem 0;margin-top:3rem}
+    footer a{color:#e2e8f0}
+    .foot{display:grid;grid-template-columns:1.2fr 1fr 1fr;gap:1rem}
+    @media (max-width:900px){.foot{grid-template-columns:1fr}}
+    .copyright{margin-top:1rem;font-size:.92rem;color:#9aa4b2}
+
+    .wa{position:fixed;right:18px;bottom:18px;z-index:60}
+    .wa a{display:inline-flex;align-items:center;gap:.55rem;padding:.85rem 1rem;border-radius:999px; background:#fff; color:var(--wa); border:1.5px solid var(--wa); box-shadow:0 8px 18px rgba(37,211,102,.12), inset 0 1px 0 rgba(255,255,255,.9); font-weight:700}
+    .wa a:hover{background:linear-gradient(180deg,#ffffff,#fafff5); box-shadow:0 12px 24px rgba(37,211,102,.20)}
+    .wa svg{width:18px;height:18px}
+
+    .reveal{opacity:0;transform:translateY(18px);transition:.6s}
+    .reveal.show{opacity:1;transform:none}
+
+    /* ===== NEW 1: 3D Exploded Mattress ===== */
+    .explode-wrap{display:grid;gap:1.2rem;place-items:center}
+    .m3d{perspective:1200px; transform-style:preserve-3d; width:min(800px,95%); margin-inline:auto}
+    .mattress{--gap:26px; position:relative; height:420px; transform:rotateX(14deg) rotateY(-18deg); transform-style:preserve-3d; transition:transform .5s ease}
+    .mattress:hover{transform:rotateX(16deg) rotateY(-16deg)}
+    .layer{
+      --i:0;
+      position:absolute; left:0; right:0; margin:auto; width:100%; height:72px; border-radius:18px;
+      box-shadow:0 12px 26px rgba(18,22,51,.12), inset 0 1px 0 rgba(255,255,255,.65);
+      transform:translateY(calc(var(--i) * 0px)); transition:transform .8s cubic-bezier(.2,.7,.1,1), box-shadow .3s;
+      display:flex; align-items:center; justify-content:space-between; padding:0 18px; color:#0b1525; font-weight:700
+    }
+    .layer .tag{font-size:.86rem; background:rgba(255,255,255,.8); padding:.32rem .6rem; border-radius:999px; border:1px solid rgba(18,22,51,.12)}
+    .mattress.open .layer{ transform:translateY(calc(var(--i) * var(--gap))) }
+    .layer.cover{ background:linear-gradient(180deg,#ffffff,#f0f8f4) }
+    .layer.foam{ background:linear-gradient(180deg,#f6fff6,#e5f7e9) }
+    .layer.memory{ background:linear-gradient(180deg,#f3f7ff,#e6eeff) }
+    .layer.core{ background:linear-gradient(180deg,#fffdf3,#fff3c9) }
+    .layer.base{ background:linear-gradient(180deg,#f1f5f9,#e2e8f0) }
+
+    .explode-controls{display:flex;gap:.8rem;align-items:center;flex-wrap:wrap;justify-content:center}
+    .explode-controls input[type="range"]{width:min(520px,92%)}
+
+    /* ===== NEW 2: Pressure Map Compare ===== */
+    .compare{position:relative; height:340px; border-radius:18px; overflow:hidden; box-shadow:var(--shadow); background:#0b1220}
+    .compare .layer-c{
+      position:absolute; inset:0; background-size:cover; background-position:center;
+      filter:contrast(1.1) saturate(1.15);
+    }
+    /* “Para” – më i nxehtë (e kuqe) */
+    .compare .before{
+      background-image:
+        radial-gradient(120px 90px at 35% 55%, rgba(255,190,110,.95), rgba(255,72,72,.95) 48%, rgba(160,20,20,.8) 62%, transparent 70%),
+        radial-gradient(80px 60px at 58% 60%, rgba(255,190,110,.9), rgba(255,72,72,.9) 55%, rgba(160,20,20,.75) 70%, transparent 78%),
+        radial-gradient(140px 100px at 50% 40%, rgba(255,230,140,.9), rgba(255,150,90,.9) 45%, rgba(255,72,72,.85) 65%, rgba(160,20,20,.7) 78%, transparent 86%),
+        linear-gradient(180deg,#101426,#0b1220);
+    }
+    /* “Pas” – shpërndarje më e ftohtë (blu/jeshile) */
+    .compare .after{
+      --pos:50%;
+      background-image:
+        radial-gradient(120px 90px at 35% 55%, rgba(170,240,210,.95), rgba(44,201,152,.9) 52%, rgba(18,132,115,.75) 70%, transparent 78%),
+        radial-gradient(90px 70px at 58% 62%, rgba(172,226,255,.95), rgba(69,148,255,.9) 50%, rgba(36,82,180,.75) 68%, transparent 76%),
+        radial-gradient(140px 110px at 50% 40%, rgba(170,226,255,.95), rgba(100,180,255,.9) 45%, rgba(36,82,180,.72) 70%, transparent 80%),
+        linear-gradient(180deg,#101426,#0b1220);
+      clip-path:inset(0 calc(100% - var(--pos)) 0 0 round 18px); /* masko sipas pozicionit */
+    }
+    .compare .labels{position:absolute; inset:auto 0 10px 0; display:flex; justify-content:space-between; padding:0 12px; pointer-events:none}
+    .compare .labels .lb{background:rgba(255,255,255,.85); border:1px solid rgba(18,22,51,.12); padding:.25rem .55rem; border-radius:999px; font-weight:700; color:#0b1525}
+    .cmp-handle{
+      position:absolute; top:0; bottom:0; left:var(--pos,50%); width:2px; background:rgba(255,255,255,.35);
+    }
+    .cmp-thumb{
+      position:absolute; left:-14px; top:50%; transform:translateY(-50%);
+      width:28px; height:28px; border-radius:50%; background:#fff; border:2px solid #0b1525; box-shadow:0 6px 18px rgba(0,0,0,.25);
+      display:grid; place-items:center; cursor:ew-resize;
+    }
+    .cmp-thumb::after{content:"↔"; font-size:12px; color:#0b1525}
+
+    /* ===== NEW 3: Bottom-Sheet Kontakt (mobile) ===== */
+    .sheet-backdrop{position:fixed; inset:0; background:rgba(0,0,0,.4); backdrop-filter:blur(2px); z-index:80; opacity:0; pointer-events:none; transition:opacity .25s}
+    .sheet{position:fixed; left:0; right:0; bottom:0; background:#fff; border-top-left-radius:22px; border-top-right-radius:22px; box-shadow:0 -10px 30px rgba(0,0,0,.2); z-index:81; transform:translateY(100%); transition:transform .32s cubic-bezier(.2,.8,.2,1)}
+    .sheet.open{transform:translateY(0)}
+    .sheet-backdrop.open{opacity:1; pointer-events:auto}
+    .sheet .handle{width:46px; height:5px; border-radius:999px; background:#e2e8f0; margin:8px auto 6px}
+    .sheet .body{padding:8px 16px 16px}
+    .sheet .opt{display:flex;align-items:center;gap:.75rem;padding:14px 12px;border:1px solid rgba(18,22,51,.12);border-radius:14px;margin-top:10px}
+    .sheet .opt strong{font-size:1.02rem}
+    .sheet .opt svg{width:20px;height:20px}
+    @media (min-width:981px){.sheet,.sheet-backdrop{display:none}}
+    body.noscroll{overflow:hidden}
+
+  </style>
+</head>
+
+<body>
+  <!-- Background animation -->
+  <canvas id="leafCanvas" aria-hidden="true"></canvas>
+
+  <!-- Toast after form submit -->
+  <div id="successToast" class="success">Faleminderit! Mesazhi u dërgua me sukses.</div>
+
+  <!-- TOP BAR -->
+  <div class="topbar">
+    <div class="container wrap">
+      <div class="chip">Made in Kosovo • Bamboo • Ortopedik</div>
+      <div class="social">
+        <a href="https://www.facebook.com/Neasleep/" target="_blank" aria-label="Facebook NeaSleep" rel="noopener">
+          <svg viewBox="0 0 24 24" fill="currentColor" aria-hidden="true"><path d="M13.5 22v-8h2.7l.4-3h-3.1V8.4c0-.9.3-1.5 1.6-1.5H17V4.2c-.8-.1-1.7-.2-2.5-.2-2.5 0-4.2 1.5-4.2 4.3V11H7v3h3.3v8h3.2Z"/></svg>
+        </a>
+        <a href="https://www.instagram.com/neasleep" target="_blank" aria-label="Instagram NeaSleep" rel="noopener">
+          <svg viewBox="0 0 24 24" fill="currentColor" aria-hidden="true"><path d="M7 2h10a5 5 0 0 1 5 5v10a5 5 0 0 1-5 5H7a5 5 0 0 1-5-5V7a5 5 0 0 1 5-5Zm0 2a3 3 0 0 0-3 3v10a3 3 0 0 0 3 3h10a3 3 0 0 0 3-3V7a3 3 0 0 0-3-3H7Zm5 3.5A5.5 5.5 0 1 1 6.5 13 5.5 5.5 0 0 1 12 7.5Zm0 2A3.5 3.5 0 1 0 15.5 13 3.5 3.5 0 0 0 12 9.5Zm5.75-2.9a1.1 1.1 0 1 1-1.1 1.1 1.1 1.1 0 0 1 1.1-1.1Z"/></svg>
+        </a>
+      </div>
+    </div>
+  </div>
+
+  <!-- HEADER / NAV -->
+  <header id="siteHeader">
+    <nav class="container nav">
+      <a class="brand" href="#top">
+        <img src="images/Logo.png" alt="NeaSleep Logo" loading="eager">
+        <span class="name">NeaSleep</span>
+      </a>
+
+      <div class="menu" id="menu">
+        <a href="#produkte">Dyshekët</a>
+        <a href="#pse">Pse NeaSleep</a>
+        <a href="#reviews">Reviews</a>
+        <a href="#faq">FAQ</a>
+        <a href="#kontakt" class="btn btn-primary open-sheet">Na kontakto</a>
+      </div>
+
+      <button class="burger" id="burger" aria-label="Hap mbyll menunë">
+        <span></span><span></span><span></span>
+      </button>
+    </nav>
+  </header>
+
+  <!-- HERO -->
+  <section class="hero" id="top" aria-label="Video prezantuese">
+    <video id="heroVideo" autoplay muted loop playsinline poster="images/rek.jpg">
+      <source src="images/asd.mp4" type="video/mp4">
+      <source src="images/asd.mp4" type="video/mp4">
+      <source src="images/asd.mp4" type="video/webm">
+    </video>
+    <div class="overlay"></div>
+    <div class="content container reveal">
+      <div class="kicker">Bamboo • Ortopedik • OEKO-TEX®</div>
+      <h1>Fli më rehat me <span style="background:linear-gradient(90deg,#d2ffd8,#f8fff9);-webkit-background-clip:text;background-clip:text;color:transparent">NeaSleep</span></h1>
+      <p>Dyshekë premium me material Bamboo dhe strukturë ortopedike për mbështetje ergonomike gjatë gjithë natës.</p>
+      <div class="cta">
+        <a class="btn btn-primary" href="#produkte">Shiko dyshekët</a>
+        <a class="btn btn-ghost open-sheet" href="#kontakt">Na kontakto</a>
+      </div>
+    </div>
+  </section>
+
+  <!-- USPs -->
+  <div class="usps" id="pse">
+    <div class="container usp-grid">
+      <div class="card-usp reveal">
+        <svg viewBox="0 0 24 24" fill="#2E7D32"><path d="M20.8 3.2S9 2.6 5.2 8.8C2.7 13.1 5.3 17 9 17c3.9 0 7.6-3 6.8-7.2-3.9 2.7-7.6 2.1-9.1 1.7 2.3-1.7 7.4-3 14.1-8.3Z"/></svg>
+        <div><strong>Bamboo i freskët</strong><br><small>Fibra natyrale për temperaturë të qëndrueshme.</small></div>
+      </div>
+      <div class="card-usp reveal">
+        <svg viewBox="0 0 24 24" fill="#2E7D32"><path d="M12 2c2 0 2 2 2 2s-2 0-2 2 2 2 2 2-2 0-2 2 2 2 2 2-2 0-2 2 2 2 2 2-2 0-2 2 2 2 2 2H8c0-2 2-2 2-2s-2 0-2-2 2-2 2-2-2 0-2-2 2-2 2-2-2 0-2-2 2-2 2-2-2 0-2-2 0-2 2-2Z"/></svg>
+        <div><strong>Strukturë ortopedike</strong><br><small>Mbështetje ergonomike për shtyllën kurrizore.</small></div>
+      </div>
+      <div class="card-usp reveal">
+        <svg viewBox="0 0 24 24" fill="#2E7D32"><path d="M12 2 9.9 7H5l3.2 2.4L6.7 15 12 12l5.3 3-1.5-5.6L19 7h-4.9L12 2Z"/></svg>
+        <div><strong>OEKO-TEX® Standard 100</strong><br><small>Materiale të testuara për siguri & higjienë.</small></div>
+      </div>
+      <div class="card-usp reveal">
+        <svg viewBox="0 0 24 24" fill="#2E7D32"><path d="M3 6h11v8h-1.3A3.5 3.5 0 0 0 9 17.5 3.5 3.5 0 0 0 12.7 21 3.5 3.5 0 0 0 16.5 18a3.5 3.5 0 0 0-1.1-2.6H21l-2-5h-3V6H3Zm3.5 12A2.5 2.5 0 1 1 9.5 21 2.5 2.5 0 0 1 6.5 18Zm9 0A2.5 2.5 0 1 1 18.5 21 2.5 2.5 0 0 1 15.5 18Z"/></svg>
+        <div><strong>Dorëzim i shpejtë</strong><br><small>Transport brenda Kosovës, paketim i sigurt.</small></div>
+      </div>
+    </div>
+  </div>
+
+  <!-- PRODUKTE -->
+  <section id="produkte">
+    <div class="container">
+      <div class="title">
+        <h2>Dyshekët tanë</h2>
+        <a class="btn btn-ghost" href="#kontakt">Kërko ofertë</a>
+      </div>
+
+      <div class="grid">
+        <article class="card reveal">
+          <div class="img"><img src="images/bambo.jpg" alt="Dyshek Bamboo Premium NeaSleep" loading="lazy"></div>
+          <div class="body">
+            <span class="badge">Bamboo Premium</span>
+            <h3>Mbulesë Bamboo • Ajrosje natyrale</h3>
+            <div class="meta"><span>Ortopedik</span> • <span>OEKO-TEX®</span> • <span>Lartësi 22–26cm</span></div>
+            <div class="actions">
+              <a class="btn btn-primary" href="#kontakt">Kërko çmim</a>
+              <a class="btn btn-ghost" href="#faq">Mëso më shumë</a>
+            </div>
+          </div>
+        </article>
+
+        <article class="card reveal">
+          <div class="img"><img src="images/rek.jpg" alt="Dyshek Comfort Ortopedik NeaSleep" loading="lazy"></div>
+          <div class="body">
+            <span class="badge">Comfort Ortopedik</span>
+            <h3>Mbështetje për shtyllën kurrizore</h3>
+            <div class="meta"><span>Ergonomik</span> • <span>Anti-alergjik</span> • <span>Garanci</span></div>
+            <div class="actions">
+              <a class="btn btn-primary" href="#kontakt">Kërko çmim</a>
+              <a class="btn btn-ghost" href="#faq">Mëso më shumë</a>
+            </div>
+          </div>
+        </article>
+
+        <article class="card reveal">
+          <div class="img"><img src="images/bambo.jpg" alt="Dyshek Memory Gel NeaSleep" loading="lazy" style="filter:saturate(.9) brightness(.98) contrast(1.02)"></div>
+          <div class="body">
+            <span class="badge">Memory Gel</span>
+            <h3>Komfort i butë me freski</h3>
+            <div class="meta"><span>Presion i ulët</span> • <span>Ventilim</span> • <span>OEKO-TEX®</span></div>
+            <div class="actions">
+              <a class="btn btn-primary" href="#kontakt">Kërko çmim</a>
+              <a class="btn btn-ghost" href="#faq">Mëso më shumë</a>
+            </div>
+          </div>
+        </article>
+      </div>
+    </div>
+  </section>
+
+  <!-- NEW: 3D EXPLODED MATTRESS -->
+  <section id="exploded">
+    <div class="container">
+      <div class="title">
+        <h2>Si ndërtohet dysheku ynë</h2>
+        <div class="explode-controls">
+          <span style="font-weight:700">Shtresat</span>
+          <input id="gapRange" type="range" min="0" max="46" value="26" />
+          <button id="toggleExplode" class="btn btn-ghost" type="button">Shpërnda / Mblidh</button>
+        </div>
+      </div>
+      <div class="explode-wrap">
+        <div class="m3d">
+          <div class="mattress" id="mattress3d">
+            <div class="layer cover"  style="--i:0"><span>Mbulesë Bamboo</span><span class="tag">Freski & higjienë</span></div>
+            <div class="layer foam"   style="--i:1"><span>Komfort Foam</span><span class="tag">Ajrosje</span></div>
+            <div class="layer memory" style="--i:2"><span>Memory Layer</span><span class="tag">Relaks presioni</span></div>
+            <div class="layer core"   style="--i:3"><span>Bërthama Ortopedike</span><span class="tag">Mbështetje</span></div>
+            <div class="layer base"   style="--i:4"><span>Baza Stabilizuese</span><span class="tag">Qëndrueshmëri</span></div>
+          </div>
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <!-- BAND: Teknologjia & materialet -->
+  <div class="band" id="teknologjia">
+    <div class="container inner">
+      <div class="reveal">
+        <h2 class="title" style="margin:0 0 1rem"><span style="font-family:Poppins;color:var(--navy)">Teknologjia & materialet</span></h2>
+        <p>NeaSleep kombinon mbulesa <strong>Bamboo</strong> për ajrosje natyrale me bërthama ortopedike që shpërndajnë peshën në mënyrë të barabartë. Të gjitha materialet tona janë të përzgjedhura me kujdes dhe të testuara sipas <strong>OEKO-TEX® Standard 100</strong>.</p>
+        <div class="badges">
+          <span class="badge-lite">OEKO-TEX®</span>
+          <span class="badge-lite">Ortopedik</span>
+          <span class="badge-lite">Anti-alergjik</span>
+          <span class="badge-lite">Ventilim 3D</span>
+        </div>
+      </div>
+      <div class="reveal">
+        <img src="images/rek.jpg" alt="Detaj i dyshekut NeaSleep" loading="lazy" style="border-radius:18px;box-shadow:var(--shadow)">
+      </div>
+    </div>
+  </div>
+
+  <!-- NEW: PRESSURE MAP COMPARE -->
+  <section id="presioni">
+    <div class="container">
+      <div class="title">
+        <h2>Presioni i trupit: Para ↔ Pas NeaSleep</h2>
+        <div></div>
+      </div>
+      <div class="compare" id="compare">
+        <div class="layer-c before"></div>
+        <div class="layer-c after" id="afterLayer"></div>
+        <div class="labels"><span class="lb">Para</span><span class="lb">Pas</span></div>
+        <div class="cmp-handle" id="cmpHandle" style="--pos:50%">
+          <div class="cmp-thumb" id="cmpThumb" aria-label="Zvarrit për të krahasuar" role="slider" aria-valuemin="0" aria-valuemax="100" aria-valuenow="50"></div>
+        </div>
+      </div>
+      <p style="max-width:760px;margin:10px auto 0;text-align:center;color:#556275">Shih si shpërndahet presioni më <strong>i barabartë</strong> te NeaSleep — më pak pika të kuqe do të thotë më pak ngarkesë në shpinë dhe shpatulla.</p>
+    </div>
+  </section>
+
+  <!-- REVIEWS -->
+  <section id="reviews">
+    <div class="container">
+      <div class="title">
+        <h2>Çfarë thonë klientët</h2>
+        <div></div>
+      </div>
+      <div class="slider reveal" aria-roledescription="carousel">
+        <div class="slides" id="slides">
+          <div class="testimonial"><p style="font-size:1.1rem">“Dallimi ndihet që natën e parë. Nuk më dhemb më shpina në mëngjes 👌.”</p><strong>— Klienti A</strong></div>
+          <div class="testimonial"><p style="font-size:1.1rem">“Shumë i freskët gjatë verës, Bamboo bën punë. Shërbim i shpejtë!”</p><strong>— Klienti B</strong></div>
+          <div class="testimonial"><p style="font-size:1.1rem">“Raporti cilësi-çmim perfekt. Do të blej edhe për dhomën e mysafirëve.”</p><strong>— Klienti C</strong></div>
+        </div>
+        <div class="dots" id="dots" aria-label="kontrollat e slajdit"></div>
+      </div>
+    </div>
+  </section>
+
+  <!-- FAQ -->
+  <section id="faq">
+    <div class="container">
+      <div class="title"><h2>Pyetje të shpeshta</h2><div></div></div>
+      <div class="faq">
+        <details class="reveal"><summary>Si ta zgjedh fortësinë e duhur?</summary><p>Nëse flini në krah/shpinë dhe peshoni mesatarisht, zgjidhni fortësi <strong>mesatare</strong>. Për dhimbje shpine dhe mbështetje më të madhe, zgjidhni <strong>ortopedik</strong> (më i fortë).</p></details>
+        <details class="reveal"><summary>A janë materialet të sigurta?</summary><p>Po, përdorim materiale të testuara sipas <strong>OEKO-TEX® Standard 100</strong>. Janë të sigurta për lëkurë dhe pa substanca të dëmshme.</p></details>
+        <details class="reveal"><summary>Si bëhet dorëzimi?</summary><p>Dërgim i shpejtë në Kosovë me paketim të sigurt. Përmasat standarde janë zakonisht në stok.</p></details>
+        <details class="reveal"><summary>Si ta mirëmbaj dyshekun?</summary><p>Përdorni mbrojtës dysheku, ktheni dyshekun çdo 2–3 muaj për konsum uniform dhe ajroseni rregullisht dhomën.</p></details>
+      </div>
+    </div>
+  </section>
+
+  <!-- KONTAKT -->
+  <section id="kontakt">
+    <div class="container">
+      <div class="title">
+        <h2>Na kontakto</h2>
+        <div class="icons">
+          <a class="ic" href="https://www.facebook.com/Neasleep/" target="_blank" rel="noopener" aria-label="Facebook NeaSleep">
+            <svg viewBox="0 0 24 24" fill="currentColor" aria-hidden="true"><path d="M13.5 22v-8h2.7l.4-3h-3.1V8.4c0-.9.3-1.5 1.6-1.5H17V4.2c-.8-.1-1.7-.2-2.5-.2-2.5 0-4.2 1.5-4.2 4.3V11H7v3h3.3v8h3.2Z"/></svg>
+          </a>
+          <a class="ic" href="https://www.instagram.com/neasleep" target="_blank" rel="noopener" aria-label="Instagram NeaSleep">
+            <svg viewBox="0 0 24 24" fill="currentColor" aria-hidden="true"><path d="M7 2h10a5 5 0 0 1 5 5v10a5 5 0 0 1-5 5H7a5 5 0 0 1-5-5V7a5 5 0 0 1 5-5Zm0 2a3 3 0 0 0-3 3v10a3 3 0 0 0 3 3h10a3 3 0 0 0 3-3V7a3 3 0 0 0-3-3H7Zm5 3.5A5.5 5.5 0 1 1 6.5 13 5.5 5.5 0 0 1 12 7.5Zm0 2A3.5 3.5 0 1 0 15.5 13 3.5 3.5 0 0 0 12 9.5Zm5.75-2.9a1.1 1.1 0 1 1-1.1 1.1 1.1 1.1 0 0 1 1.1-1.1Z"/></svg>
+          </a>
+        </div>
+      </div>
+
+      <div class="contact">
+        <form class="card" id="contactForm" action="https://formsubmit.co/EMAILI_YT@shembull.com" method="POST">
+          <div class="body">
+            <input type="text" name="_honey" style="display:none" tabindex="-1" autocomplete="off">
+            <input type="hidden" name="_captcha" value="false">
+            <input type="hidden" name="_subject" value="Mesazh i ri nga NeaSleep">
+            <input type="hidden" name="_template" value="table">
+            <input type="hidden" name="_next" id="nextUrl" value="">
+            <input type="hidden" name="email" id="emailHidden" value="">
+
+            <div class="field">
+              <label>Emri</label>
+              <input required name="Emri" placeholder="Emri juaj">
+            </div>
+            <div class="field">
+              <label>Telefoni / Email</label>
+              <input required name="Kontakt" id="kontaktField" placeholder="+383 ... ose email">
+            </div>
+            <div class="field">
+              <label>Mesazhi</label>
+              <textarea name="Mesazhi" placeholder="Shkruani madhësinë, modelin, qytetin..."></textarea>
+            </div>
+            <div class="actions" style="margin-top:1rem">
+              <button class="btn btn-primary" type="submit">Dërgo</button>
+              <a class="btn btn-whatsapp" href="https://wa.me/38300000000" target="_blank" rel="noopener" aria-label="Shkruaj në WhatsApp">
+                <svg viewBox="0 0 24 24" aria-hidden="true"><path fill="currentColor" d="M20.5 3.5A11.8 11.8 0 0 0 3.3 20.7L2 22l1.4-.4a11.8 11.8 0 0 0 5.1 1.2h.1A11.5 11.5 0 0 0 20.5 3.5ZM8.6 19.1a9.7 9.7 0 0 1-4.3-1.1l-.3-.2-2.6.7.7-2.5-.2-.4A9.7 9.7 0 1 1 8.6 19Zm7-6.2c-.1-.1-1.2-.6-1.3-.7s-.3-.1-.5.1l-.3.3c-.1.1-.3.1-.5 0s-1-.3-1.9-1.2c-.7-.6-1.2-1.4-1.4-1.6s0-.3.1-.4l.2-.3c.1-.1.1-.3 0-.4l-.6-1.3c-.2-.5-.4-.4-.5-.4h-.4c-.1 0-.4 0-.6.3l-.2.5c-.2.6-.5 1.2 0 2 .6 1 1.6 2.2 3 3.2s2.8 1.4 3.9 1.7c.6.2 1.1.1 1.5.1.5 0 1.2-.5 1.4-1s.2-1 .2-1.1-.1-.1-.2-.2Z"/></svg>
+                WhatsApp
+              </a>
+            </div>
+          </div>
+        </form>
+
+        <div class="card" style="padding:1.1rem">
+          <div class="body">
+            <h3 style="margin-top:0">Adresa & Orari</h3>
+            <p>Gjilan, Kosovë</p>
+            <p><strong>Orari:</strong> Hënë–Shtunë 09:00–19:00</p>
+            <p><strong>Tel:</strong> +383 XX XXX XXX</p>
+            <div style="height:260px;border-radius:14px;overflow:hidden;margin-top:.8rem">
+              <iframe title="Harta" width="100%" height="100%" style="border:0" loading="lazy" referrerpolicy="no-referrer-when-downgrade" src="https://www.google.com/maps?output=embed&q=Gjilan%2C%20Kosovo"></iframe>
+            </div>
+          </div>
+        </div>
+      </div>
+
+    </div>
+  </section>
+
+  <!-- FOOTER -->
+  <footer>
+    <div class="container foot">
+      <div>
+        <div class="brand" style="margin-bottom:.6rem">
+          <img src="images/Logo.png" alt="NeaSleep logo">
+          <span class="name" style="color:#fff">NeaSleep</span>
+        </div>
+        <p>Fli më rehat. Zgjohu i freskët.</p>
+      </div>
+      <div>
+        <strong>Menu</strong>
+        <ul style="list-style:none;padding:0;margin:.6rem 0 0;display:grid;gap:.4rem">
+          <li><a href="#produkte">Dyshekët</a></li>
+          <li><a href="#pse">Pse NeaSleep</a></li>
+          <li><a href="#reviews">Reviews</a></li>
+          <li><a href="#faq">FAQ</a></li>
+        </ul>
+      </div>
+      <div>
+        <strong>Na gjeni</strong>
+        <ul style="list-style:none;padding:0;margin:.6rem 0 0;display:grid;gap:.4rem">
+          <li><a href="https://www.facebook.com/Neasleep/" target="_blank" rel="noopener">Facebook</a></li>
+          <li><a href="https://www.instagram.com/neasleep" target="_blank" rel="noopener">Instagram</a></li>
+        </ul>
+      </div>
+    </div>
+    <div class="container copyright">© <span id="year"></span> NeaSleep. Të gjitha të drejtat e rezervuara.</div>
+  </footer>
+
+  <!-- Floating WhatsApp -->
+  <div class="wa">
+    <a href="https://wa.me/38300000000" target="_blank" rel="noopener" aria-label="Na shkruaj në WhatsApp">
+      <svg viewBox="0 0 24 24" aria-hidden="true"><path fill="currentColor" d="M20.5 3.5A11.8 11.8 0 0 0 3.3 20.7L2 22l1.4-.4a11.8 11.8 0 0 0 5.1 1.2h.1A11.5 11.5 0 0 0 20.5 3.5ZM8.6 19.1a9.7 9.7 0 0 1-4.3-1.1l-.3-.2-2.6.7.7-2.5-.2-.4A9.7 9.7 0 1 1 8.6 19Zm7-6.2c-.1-.1-1.2-.6-1.3-.7s-.3-.1-.5.1l-.3.3c-.1.1-.3.1-.5 0s-1-.3-1.9-1.2c-.7-.6-1.2-1.4-1.4-1.6s0-.3.1-.4l.2-.3c.1-.1.1-.3 0-.4l-.6-1.3c-.2-.5-.4-.4-.5-.4h-.4c-.1 0-.4 0-.6.3l-.2.5c-.2.6-.5 1.2 0 2 .6 1 1.6 2.2 3 3.2s2.8 1.4 3.9 1.7c.6.2 1.1.1 1.5.1.5 0 1.2-.5 1.4-1s.2-1 .2-1.1-.1-.1-.2-.2Z"/></svg>
+      WhatsApp
+    </a>
+  </div>
+
+  <!-- MOBILE BOTTOM SHEET (Kontakt i shpejtë) -->
+  <div class="sheet-backdrop" id="sheetBackdrop"></div>
+  <div class="sheet" id="sheet">
+    <div class="handle" id="sheetHandle"></div>
+    <div class="body">
+      <h3 style="margin:6px 0 10px">Kontakt i shpejtë</h3>
+      <a class="opt" href="tel:+38300000000"><svg viewBox="0 0 24 24" fill="currentColor"><path d="M6.6 10.8a15.6 15.6 0 0 0 6.6 6.6l2.2-2.2a1.3 1.3 0 0 1 1.3-.3c1.4.5 2.9.8 4.4.8a1.3 1.3 0 0 1 1.3 1.3V21a1.3 1.3 0 0 1-1.3 1.3C10.6 22.3 1.7 13.4 1.7 2.6A1.3 1.3 0 0 1 3 1.3h3.9A1.3 1.3 0 0 1 8.2 2.6c0 1.5.3 3 0 4.4a1.3 1.3 0 0 1-.3 1.3L5.7 10a3 3 0 0 0 .9.8Z"/></svg><strong>Telefon</strong></a>
+      <a class="opt" href="https://wa.me/38300000000" target="_blank" rel="noopener"><svg viewBox="0 0 24 24" fill="#25D366"><path d="M20.5 3.5A11.8 11.8 0 0 0 3.3 20.7L2 22l1.4-.4a11.8 11.8 0 0 0 5.1 1.2h.1A11.5 11.5 0 0 0 20.5 3.5ZM8.6 19.1a9.7 9.7 0 0 1-4.3-1.1l-.3-.2-2.6.7.7-2.5-.2-.4A9.7 9.7 0 1 1 8.6 19Zm7-6.2c-.1-.1-1.2-.6-1.3-.7s-.3-.1-.5.1l-.3.3c-.1.1-.3.1-.5 0s-1-.3-1.9-1.2c-.7-.6-1.2-1.4-1.4-1.6s0-.3.1-.4l.2-.3c.1-.1.1-.3 0-.4l-.6-1.3c-.2-.5-.4-.4-.5-.4h-.4c-.1 0-.4 0-.6.3l-.2.5c-.2.6-.5 1.2 0 2 .6 1 1.6 2.2 3 3.2s2.8 1.4 3.9 1.7c.6.2 1.1.1 1.5.1.5 0 1.2-.5 1.4-1s.2-1 .2-1.1-.1-.1-.2-.2Z"/></svg><strong>WhatsApp</strong></a>
+      <a class="opt" href="#kontakt" id="openForm"><svg viewBox="0 0 24 24" fill="currentColor"><path d="M3 5a2 2 0 0 1 2-2h14a2 2 0 0 1 2 2v14l-4-4H5a2 2 0 0 1-2-2V5Z"/></svg><strong>Hape formularin</strong></a>
+    </div>
+  </div>
+
+  <script>
+    /* ====== Mobile menu ====== */
+    const burger = document.getElementById('burger');
+    const menu   = document.getElementById('menu');
+    burger.addEventListener('click', ()=>{ menu.classList.toggle('open'); burger.classList.toggle('open'); });
+    menu.querySelectorAll('a').forEach(a=>a.addEventListener('click',()=>menu.classList.remove('open')));
+
+    /* ====== Reveal on scroll ====== */
+    const io = new IntersectionObserver((entries)=>{
+      entries.forEach(e=>{ if(e.isIntersecting){ e.target.classList.add('show'); io.unobserve(e.target); } })
+    },{threshold:.14});
+    document.querySelectorAll('.reveal').forEach(el=>io.observe(el));
+
+    /* ====== Testimonials slider ====== */
+    const slides = document.getElementById('slides');
+    const dotsWrap = document.getElementById('dots');
+    const total = slides.children.length;
+    let idx = 0;
+    for(let i=0;i<total;i++){
+      const d=document.createElement('button'); d.className='dot'+(i===0?' active':''); d.setAttribute('aria-label','Shko tek slajdi '+(i+1));
+      d.addEventListener('click',()=>go(i)); dotsWrap.appendChild(d);
+    }
+    function go(i){
+      idx = i%total; if(idx<0) idx=total-1;
+      slides.style.transform = `translateX(-${idx*100}%)`;
+      [...dotsWrap.children].forEach((d,k)=>d.classList.toggle('active',k===idx));
+    }
+    setInterval(()=>go(idx+1), 4500);
+
+    /* ====== Pause hero video when tab is hidden ====== */
+    const hv = document.getElementById('heroVideo');
+    document.addEventListener('visibilitychange', ()=> { if(document.hidden) hv.pause(); else hv.play().catch(()=>{}); });
+
+    /* ====== Footer year ====== */
+    document.getElementById('year').textContent = new Date().getFullYear();
+
+    /* ====== Smooth anchor offset for sticky header ====== */
+    document.querySelectorAll('a[href^="#"]').forEach(link=>{
+      link.addEventListener('click', function(e){
+        const id = this.getAttribute('href');
+        const el = document.querySelector(id);
+        if(el){
+          e.preventDefault();
+          const top = el.getBoundingClientRect().top + window.scrollY - 76;
+          window.scrollTo({top, behavior:'smooth'});
+        }
+      });
+    });
+
+    /* ====== FormSubmit integration ====== */
+    (function(){
+      const form = document.getElementById('contactForm');
+      const next = document.getElementById('nextUrl');
+      const success = document.getElementById('successToast');
+      const kontaktField = document.getElementById('kontaktField');
+      const emailHidden = document.getElementById('emailHidden');
+
+      next.value = window.location.href.split('#')[0] + '#faleminderit';
+      form.addEventListener('submit', ()=>{ const v=(kontaktField.value||'').trim(); if(v.includes('@')) emailHidden.value=v; });
+
+      function checkThanks(){
+        if(window.location.hash === '#faleminderit'){
+          success.classList.add('show');
+          setTimeout(()=>{ success.classList.remove('show'); history.replaceState(null,'',window.location.pathname); }, 5000);
+        }
+      }
+      checkThanks();
+      window.addEventListener('hashchange', checkThanks);
+    })();
+
+    /* ====== Background Animation: “bamboo leaves” ====== */
+    (function(){
+      const prefersReduced = window.matchMedia && window.matchMedia('(prefers-reduced-motion: reduce)').matches;
+      const canvas = document.getElementById('leafCanvas'); const ctx = canvas.getContext('2d');
+      let dpr = Math.max(1, Math.min(2, window.devicePixelRatio || 1)); let W, H, leaves=[], running = !prefersReduced;
+      function resize(){ W = canvas.width  = Math.floor(window.innerWidth  * dpr); H = canvas.height = Math.floor(window.innerHeight * dpr); canvas.style.width='100vw'; canvas.style.height='100vh'; }
+      function rand(a,b){ return a + Math.random()*(b-a); }
+      function makeLeaf(){ const size=rand(14,44)*dpr; return {x:rand(-40*dpr, W+40*dpr), y:rand(-H*0.2, H), size, speed:rand(12,28)/60*dpr, rot:rand(0,Math.PI*2), rotSpeed:rand(-0.002,0.002), swayAmp:rand(8,36)*dpr, swayFreq:rand(0.001,0.003), swayPhase:rand(0,Math.PI*2), alpha:rand(0.08,0.18)}; }
+      function drawLeaf(l,t){ const sway=Math.sin(t*l.swayFreq + l.swayPhase)*l.swayAmp; const x=l.x+sway, y=l.y; ctx.save(); ctx.translate(x,y); ctx.rotate(l.rot); ctx.scale(l.size/40, l.size/40);
+        const grd=ctx.createLinearGradient(-20,-30,20,30); grd.addColorStop(0,`rgba(246,168,0,${l.alpha})`); grd.addColorStop(1,`rgba(166,206,57,${l.alpha})`); ctx.fillStyle=grd;
+        ctx.beginPath(); ctx.moveTo(0,0); ctx.quadraticCurveTo(18,-18,0,-36); ctx.quadraticCurveTo(-18,-18,0,0); ctx.closePath(); ctx.fill();
+        ctx.strokeStyle='rgba(18,22,51,0.10)'; ctx.lineWidth=1.2; ctx.beginPath(); ctx.moveTo(0,-34); ctx.lineTo(0,-2); ctx.stroke(); ctx.restore();
+      }
+      function step(ts){ if(!running) return; ctx.clearRect(0,0,W,H); for(const l of leaves){ l.y+=l.speed; l.rot+=l.rotSpeed; if(l.y-40*dpr>H){ l.y=-Math.random()*120*dpr; l.x=rand(-40*dpr,W+40*dpr);} drawLeaf(l,ts);} requestAnimationFrame(step); }
+      function init(){ resize(); leaves=[]; const count=Math.round(18*(window.innerWidth/1280+0.2)); for(let i=0;i<count;i++) leaves.push(makeLeaf()); if(running) requestAnimationFrame(step); }
+      window.addEventListener('resize', resize);
+      document.addEventListener('visibilitychange', ()=>{ running=!document.hidden && !prefersReduced; if(running) requestAnimationFrame(step); });
+      if(!prefersReduced){ init(); } else { resize(); }
+    })();
+
+    /* ====== Hide header on scroll down, show on scroll up (mobile only) ====== */
+    (function(){
+      const header = document.getElementById('siteHeader');
+      const menu = document.getElementById('menu');
+      const MOBILE_MAX = 980;
+      let lastY = window.scrollY;
+      let ticking = false;
+
+      function onScroll(){
+        const y = Math.max(0, window.scrollY || 0);
+        const width = window.innerWidth;
+
+        // Mos e fshi header-in në desktop, kur menuja ose sheet janë hapur
+        if (width > MOBILE_MAX || menu.classList.contains('open') || document.body.classList.contains('noscroll')) {
+          header.classList.remove('hide');
+          lastY = y; ticking = false; return;
+        }
+
+        const delta = y - lastY;
+        if (y < 10) header.classList.remove('hide');
+        else if (delta > 8) header.classList.add('hide');      // poshtë
+        else if (delta < -6) header.classList.remove('hide');  // lart
+
+        lastY = y; ticking = false;
+      }
+
+      window.addEventListener('scroll', ()=>{
+        if (!ticking) { window.requestAnimationFrame(onScroll); ticking = true; }
+      }, {passive:true});
+
+      window.addEventListener('resize', ()=>{ header.classList.remove('hide'); lastY = window.scrollY; });
+    })();
+
+    /* ====== NEW 1: Exploded Mattress logic ====== */
+    (function(){
+      const wrap = document.getElementById('mattress3d');
+      const range = document.getElementById('gapRange');
+      const toggle = document.getElementById('toggleExplode');
+      let open = true;
+
+      // Default: open when visible
+      const obs = new IntersectionObserver((ents)=>{
+        ents.forEach(e=>{
+          if(e.isIntersecting){ wrap.classList.add('open'); open = true; obs.disconnect(); }
+        })
+      },{threshold:.4});
+      obs.observe(wrap);
+
+      range.addEventListener('input', ()=>{ wrap.style.setProperty('--gap', range.value+'px'); });
+
+      toggle.addEventListener('click', ()=>{
+        open = !open;
+        wrap.classList.toggle('open', open);
+      });
+
+      // Tilt me miun (disable në mobile)
+      let rect=null;
+      function tilt(e){
+        rect = rect || wrap.getBoundingClientRect();
+        const cx = rect.left + rect.width/2;
+        const cy = rect.top + rect.height/2;
+        const dx = (e.clientX - cx)/rect.width;
+        const dy = (e.clientY - cy)/rect.height;
+        wrap.style.transform = `rotateX(${16+(-dy*6)}deg) rotateY(${ -16 + (dx*10)}deg)`;
+      }
+      function reset(){ wrap.style.transform = 'rotateX(14deg) rotateY(-18deg)'; }
+      if (window.matchMedia('(pointer:fine)').matches){
+        wrap.addEventListener('mousemove', tilt);
+        wrap.addEventListener('mouseleave', reset);
+      }
+    })();
+
+    /* ====== NEW 2: Pressure Map drag ====== */
+    (function(){
+      const after = document.getElementById('afterLayer');
+      const handle = document.getElementById('cmpHandle');
+      const thumb  = document.getElementById('cmpThumb');
+      let pos = 50, dragging=false;
+
+      function setPos(p){
+        pos = Math.max(0, Math.min(100, p));
+        after.style.setProperty('--pos', pos + '%');
+        handle.style.setProperty('--pos', pos + '%');
+        thumb.setAttribute('aria-valuenow', pos);
+      }
+      function fromEvent(e){
+        const box = handle.parentElement.getBoundingClientRect();
+        const x = (e.touches? e.touches[0].clientX : e.clientX) - box.left;
+        setPos( (x / box.width)*100 );
+      }
+      thumb.addEventListener('mousedown', ()=>{ dragging=true; });
+      window.addEventListener('mouseup', ()=> dragging=false);
+      window.addEventListener('mousemove', (e)=>{ if(dragging) fromEvent(e); });
+      // Touch
+      thumb.addEventListener('touchstart', ()=>{ dragging=true; }, {passive:true});
+      window.addEventListener('touchend', ()=> dragging=false, {passive:true});
+      window.addEventListener('touchmove', (e)=>{ if(dragging) fromEvent(e); }, {passive:true});
+
+      // Click anywhere to jump
+      handle.parentElement.addEventListener('click', fromEvent);
+      setPos(50);
+    })();
+
+    /* ====== NEW 3: Bottom-Sheet Kontakt ====== */
+    (function(){
+      const sheet = document.getElementById('sheet');
+      const back  = document.getElementById('sheetBackdrop');
+      const handle= document.getElementById('sheetHandle');
+      const openers = document.querySelectorAll('.open-sheet');
+      const openFormLink = document.getElementById('openForm');
+      const MOBILE_MAX = 980;
+
+      function open(){
+        if (window.innerWidth > MOBILE_MAX) return; // desktop -> lëre normal
+        sheet.classList.add('open'); back.classList.add('open');
+        document.body.classList.add('noscroll');
+      }
+      function close(){
+        sheet.classList.remove('open'); back.classList.remove('open');
+        document.body.classList.remove('noscroll');
+      }
+
+      openers.forEach(a=>{
+        a.addEventListener('click', (e)=>{
+          if (window.innerWidth <= MOBILE_MAX){
+            e.preventDefault(); open();
+          }
+        });
+      });
+      back.addEventListener('click', close);
+      document.addEventListener('keydown', (e)=>{ if(e.key==='Escape') close(); });
+
+      // Swipe down për mbyllje (touch)
+      let startY=null;
+      sheet.addEventListener('touchstart', (e)=>{ startY = e.touches[0].clientY; }, {passive:true});
+      sheet.addEventListener('touchmove', (e)=>{ if(startY!==null){ const dy = e.touches[0].clientY - startY; if(dy>40) close(); } }, {passive:true});
+      handle.addEventListener('click', close);
+
+      // “Hape formularin” -> mbyll sheet & scroll te #kontakt
+      openFormLink.addEventListener('click', (e)=>{
+        close();
+        const el = document.querySelector('#kontakt');
+        const top = el.getBoundingClientRect().top + window.scrollY - 76;
+        window.scrollTo({top, behavior:'smooth'});
+      });
+    })();
+  </script>
+</body>
+</html>
